@@ -9,11 +9,6 @@ class M3fixDatabase extends DartMigration {
   @override
   void up() {
     addSql('''
-    INSERT INTO books (title, author, published_date)
-    VALUES ('XXXXXXX', 'YYYYYYY', '1925-04-10');
-    ''');
-
-    addSql('''
     ALTER TABLE books
     ADD COLUMN category_id INTEGER DEFAULT NULL;
     ''');
