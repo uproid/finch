@@ -11,9 +11,7 @@ We provide security updates for the following versions of Finch:
 | Version | Supported          | Status                |
 | ------- | ------------------ | --------------------- |
 | 1.x.x   | :white_check_mark: | Active support        |
-| 0.9.x   | :white_check_mark: | Security fixes only   |
-| 0.8.x   | :warning:          | Limited support       |
-| < 0.8   | :x:                | No longer supported   |
+| < 1.0.0 | :x:                | No longer supported   |
 
 **Note**: We strongly recommend always using the latest stable version to ensure you have all security patches and improvements.
 
