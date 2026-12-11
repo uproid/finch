@@ -61,8 +61,8 @@ finch:
   serve: ./example/lib/watcher.dart
   app: ./example/lib/app.dart
   mysql_migrate:
-    path: ./example/migrations
-    type: sql
+    path: ./example/lib/migrations/mysql
+    type: dart
   sqlite_migrate:
-    path: ./example/lib/dart_migration
+    path: ./example/lib/migrations/sqlite
     type: dart
