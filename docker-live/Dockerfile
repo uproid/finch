@@ -27,7 +27,7 @@ COPY example/public ./public
 COPY example/migrations/ /var/www/app/migrations/
 
 # START SCRIPT
-RUN echo '#!/bin/sh\n/var/www/app/bin/app migrate --init --and migrate_sqlite --init &\nnginx -g "daemon off;"\n' > /start.sh && chmod +x /start.sh
+RUN echo '#!/bin/sh\n/var/www/app/bin/app migrate:mysql --init --and migrate:sqlite --init &\nnginx -g "daemon off;"\n' > /start.sh && chmod +x /start.sh
 
 EXPOSE 8086
 CMD ["/start.sh"]

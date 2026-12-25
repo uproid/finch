@@ -92,9 +92,29 @@ abstract class AdvancedForm {
     };
 
     var success = true;
-    for (var field in _fields) {
+
+    // Validate CSRF fields first. If any of them fails, the remaining
+    // validators (which may hit the database) must not run at all.
+    var csrfFailed = false;
+    for (var field in _fields.where((f) => f._isCsrf)) {
       var value = _setValue(field, dataRequest[field.name]);
       var resField = await field.validate(value);
+      if (resField['success'] != true) {
+        csrfFailed = true;
+      }
+      // Always render the current valid session token, never the submitted
+      // one, so the next submit can succeed without reloading the page.
+      resField['value'] = field.initValue;
+      success &= resField['success'];
+      form[field.name] = resField;
+    }
+
+    for (var field in _fields.where((f) => !f._isCsrf)) {
+      var value = _setValue(field, dataRequest[field.name]);
+      var resField = await field.validate(
+        value,
+        skipValidators: csrfFailed,
+      );
       success &= resField['success'];
       form[field.name] = resField;
     }
@@ -186,7 +206,7 @@ abstract class AdvancedForm {
         },
       ],
       initValue: csrfToken,
-    );
+    ).._isCsrf = true;
   }
 
   /// Six hours for session validity
@@ -239,6 +259,9 @@ class Field {
   Type type = String;
   AdvancedForm? _form;
 
+  /// Whether this field is the CSRF token field created by [AdvancedForm.csrf].
+  bool _isCsrf = false;
+
   /// `data` is optional data that can be passed to the initOptions function
   Function? initOptions = (
     field,
@@ -253,7 +276,15 @@ class Field {
     this.initOptions,
   });
 
-  Future<Map<String, dynamic>> validate(dynamic value) async {
+  /// Runs the field validators against [value].
+  ///
+  /// When [skipValidators] is `true` (e.g. because the CSRF check failed),
+  /// no validator is executed and the field is marked as failed (without
+  /// error messages, since the value itself was never checked).
+  Future<Map<String, dynamic>> validate(
+    dynamic value, {
+    bool skipValidators = false,
+  }) async {
     var res = <String, dynamic>{
       'success': true,
       'errors': <String>[],
@@ -264,7 +295,11 @@ class Field {
     };
     var errors = <String>[];
     bool success = true;
-    if (_form?.isSubmitted() == true) {
+    if (skipValidators) {
+      // Validators were not executed (e.g. CSRF failed), so the value cannot
+      // be considered valid.
+      success = false;
+    } else if (_form?.isSubmitted() == true) {
       for (var validator in validators) {
         var result = await validator(value);
         success &= result.success;

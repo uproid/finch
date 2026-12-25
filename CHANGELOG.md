@@ -1,4 +1,18 @@
 
+## 1.6.3
+- **Security:** request bodies are now capped. New `FinchConfigs.maxBodySize` (default 10 MiB, `0` = unlimited): a request with a larger `Content-Length`, or a streamed body that grows past the limit, is answered with `413 Payload Too Large` (JSON error on `/api/*`) before routing, and the body is discarded instead of being buffered in memory. Applies to form, JSON, multipart and raw bodies
+- **Security:** new `FinchConfigs.maxSocketMessageSize` (default 1 MiB): a larger WebSocket message closes the connection with status `1009`
+  - Note: apps that accept uploads larger than 10 MiB must raise `maxBodySize`
+- Added a **File Upload** example (`/example/upload`) that saves an uploaded file with `rq.getFile()` and shows the server body limit
+- The example nginx config now has per-IP rate limiting (`limit_req`/`limit_conn`) and client timeouts, and the nginx docs describe the request size limits
+- `MailSender.sendEmail()` has new optional parameters: `cc`, `bcc` (`List<String>`), `attachments` (`List<Attachment>`) and `headers` (`Map<String, dynamic>` of custom headers, e.g. `X-Mailer`)
+- **Breaking:** the app-runtime migration commands are renamed: `migrate` is now `migrate:mysql` and `migrate_sqlite` is now `migrate:sqlite` (e.g. `finch serve --args="migrate:mysql --init --and migrate:sqlite --init"`)
+  - Note: update startup scripts and Dockerfiles that still call `migrate --init` or `migrate_sqlite --init`
+- Added the `migrate:mysql` and `migrate:sqlite` CLI commands to create migration files (`finch migrate:mysql --create --name <name>`). The old `finch migrate --create` still works, but its options are hidden from the help
+- The Dockerfiles (root, `example/`, `docker-live/`) and the docs (all languages) use the new command names
+- **Security:** `AdvancedForm.check()` now validates the CSRF field first; when the token is invalid, the other fields' validators (which may query the database) are skipped and those fields are marked as failed without error messages
+- Fixed `AdvancedForm` CSRF errors that persisted on every submit until the page was reloaded: after a submit, the form now renders the current valid session token instead of the submitted one, so resubmitting after an invalid-token error works
+
 ## 1.6.2
 - Added automatic reconnect for database connections: `DBManager.recoverFromError()` reconnects a connection that dropped on its own (MongoDB server restart, network blip, ...) from the app's existing request-error handler, instead of polling on a timer or checking on every request
   - New `DBConnection.reconnect()` on the connection interface (default: close then reconnect); `MongodbConn` overrides it to re-open the *same* `Db` instance so long-lived references (e.g. `DBCollectionFree.db`) keep working after a reconnect

@@ -14,6 +14,100 @@ void main(List<String> args) async {
     },
   );
 
+  final migrationController = CappController(
+    'migrate',
+    description: 'Migrate project to new version of Finch',
+    options: [
+      helpOption,
+      CappOption(
+        name: 'create',
+        shortName: 'c',
+        description: 'Create new project and move files',
+        hideInHelp: true,
+      ),
+      CappOption(
+        name: 'name',
+        shortName: 'n',
+        description: 'Name of migration file (only for create option)',
+        hideInHelp: true,
+      ),
+      CappOption(
+        name: 'sqlite',
+        shortName: 's',
+        description: 'Migrate SQLite files',
+        hideInHelp: true,
+      ),
+    ],
+    run: (c) async {
+      if (c.existsOption('create')) {
+        return await ProjectCommands().createMigrateFile(c);
+      }
+      return CappConsole.empty;
+    },
+  );
+
+  final migrationMysqlController = CappController(
+    'migrate:mysql',
+    description: 'Migrate MySQL files',
+    options: [
+      helpOption,
+      CappOption(
+        name: 'create',
+        shortName: 'c',
+        description: 'Create new project and move files',
+      ),
+      CappOption(
+        name: 'name',
+        shortName: 'n',
+        description: 'Name of migration file (only for create option)',
+      ),
+      CappOption(
+        name: 'sqlite',
+        shortName: 's',
+        description: 'Migrate SQLite files',
+        value: 'false',
+        hideInHelp: true,
+      ),
+    ],
+    run: (c) async {
+      if (c.existsOption('create')) {
+        return await ProjectCommands().createMigrateFile(c);
+      }
+      return CappConsole.empty;
+    },
+  );
+
+  final migrationSqliteController = CappController(
+    'migrate:sqlite',
+    description: 'Migrate SQLite files',
+    options: [
+      helpOption,
+      CappOption(
+        name: 'create',
+        shortName: 'c',
+        description: 'Create new project and move files',
+      ),
+      CappOption(
+        name: 'name',
+        shortName: 'n',
+        description: 'Name of migration file (only for create option)',
+      ),
+      CappOption(
+        name: 'sqlite',
+        shortName: 's',
+        description: 'Migrate SQLite files',
+        value: 'true',
+        hideInHelp: true,
+      ),
+    ],
+    run: (c) async {
+      if (c.existsOption('create')) {
+        return await ProjectCommands().createMigrateFile(c);
+      }
+      return CappConsole.empty;
+    },
+  );
+
   final cmdManager = CappManager(
     args: args,
     main: CappController(
@@ -123,8 +217,7 @@ void main(List<String> args) async {
           CappOption(
             name: 'terminalPort',
             shortName: 'tp',
-            description:
-                'Port for the terminal WebSocket that streams console '
+            description: 'Port for the terminal WebSocket that streams console '
                 'output and accepts remote commands',
             value: '8282',
           ),
@@ -178,34 +271,9 @@ void main(List<String> args) async {
           ),
         ],
       ),
-      CappController(
-        'migrate',
-        description: 'Migrate project to new version of Finch',
-        options: [
-          helpOption,
-          CappOption(
-            name: 'create',
-            shortName: 'c',
-            description: 'Create new project and move files',
-          ),
-          CappOption(
-            name: 'name',
-            shortName: 'n',
-            description: 'Name of migration file (only for create option)',
-          ),
-          CappOption(
-            name: 'sqlite',
-            shortName: 's',
-            description: 'Migrate SQLite files',
-          ),
-        ],
-        run: (c) async {
-          if (c.existsOption('create')) {
-            return await ProjectCommands().createMigrateFile(c);
-          }
-          return CappConsole.empty;
-        },
-      ),
+      migrationController,
+      migrationMysqlController,
+      migrationSqliteController,
       CappController(
         'test',
         description: 'Unit test of project, (dart test)',

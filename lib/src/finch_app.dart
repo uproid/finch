@@ -370,7 +370,7 @@ class FinchApp {
             run: (c) async => c.manager.writeHelpModern(c.manager.controllers),
           ),
           CappController(
-            'migrate',
+            'migrate:mysql',
             options: [
               _helpOption,
               CappOption(
@@ -467,7 +467,7 @@ class FinchApp {
             },
           ),
           CappController(
-            'migrate_sqlite',
+            'migrate:sqlite',
             description: 'Sqlite Migration commands',
             options: [
               _helpOption,
@@ -1325,5 +1325,5 @@ class _Info {
   /// - MINOR: New features (backward compatible)
   /// - PATCH: Bug fixes (backward compatible)
   /// - PRERELEASE: Pre-release identifiers (alpha, beta, rc)
-  final String version = '1.6.2';
+  final String version = '1.6.3';
 }

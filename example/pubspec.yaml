@@ -40,11 +40,11 @@ finch:
   widgets_type: j2.html
   # Path of migrations files for different databases
   mysql_migrate:
-    path: ./migrations
-    type: sql
+    path: ./lib/migrations/mysql
+    type: dart
   # Path of migrations files for different databases
   sqlite_migrate:
-    path: ./lib/dart_migration
+    path: ./lib/migrations/sqlite
     type: dart
   build_output: ./build_example
   public_path: ./public
