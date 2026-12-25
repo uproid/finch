@@ -9,7 +9,7 @@ class Mysql1754500061134Migration extends DartMigration {
   @override
   void up() {
     addSql('''
-      CREATE TABLE `books` (
+      CREATE TABLE IF NOT EXISTS `books` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
         `title` VARCHAR(255) NOT NULL,
         `author` VARCHAR(255) NOT NULL,
@@ -70,7 +70,7 @@ class Mysql1754500061134Migration extends DartMigration {
       ('Book Graphic Novel', 'Book Graphic Novel Author', '2025-09-24'),
       ('Book Comic Book', 'Book Comic Book Author', '2025-09-25'),
       ('Book Manga', 'Book Manga Author', '2025-09-26'),
-      ('Book Children's Book', 'Book Children's Book Author', '2025-09-27'),
+      ('Book Children\\'s Book', 'Book Children\\'s Book Author', '2025-09-27'),
       ('Book Young Adult Book', 'Book Young Adult Book Author', '2025-09-28');
       ''');
   }
