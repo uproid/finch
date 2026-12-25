@@ -6,6 +6,10 @@
 - Added a **File Upload** example (`/example/upload`) that saves an uploaded file with `rq.getFile()` and shows the server body limit
 - The example nginx config now has per-IP rate limiting (`limit_req`/`limit_conn`) and client timeouts, and the nginx docs describe the request size limits
 - `MailSender.sendEmail()` has new optional parameters: `cc`, `bcc` (`List<String>`), `attachments` (`List<Attachment>`) and `headers` (`Map<String, dynamic>` of custom headers, e.g. `X-Mailer`)
+- **Breaking:** the app-runtime migration commands are renamed: `migrate` is now `migrate:mysql` and `migrate_sqlite` is now `migrate:sqlite` (e.g. `finch serve --args="migrate:mysql --init --and migrate:sqlite --init"`)
+  - Note: update startup scripts and Dockerfiles that still call `migrate --init` or `migrate_sqlite --init`
+- Added the `migrate:mysql` and `migrate:sqlite` CLI commands to create migration files (`finch migrate:mysql --create --name <name>`). The old `finch migrate --create` still works, but its options are hidden from the help
+- The Dockerfiles (root, `example/`, `docker-live/`) and the docs (all languages) use the new command names
 
 ## 1.6.2
 - Added automatic reconnect for database connections: `DBManager.recoverFromError()` reconnects a connection that dropped on its own (MongoDB server restart, network blip, ...) from the app's existing request-error handler, instead of polling on a timer or checking on every request
