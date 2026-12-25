@@ -10,6 +10,8 @@
   - Note: update startup scripts and Dockerfiles that still call `migrate --init` or `migrate_sqlite --init`
 - Added the `migrate:mysql` and `migrate:sqlite` CLI commands to create migration files (`finch migrate:mysql --create --name <name>`). The old `finch migrate --create` still works, but its options are hidden from the help
 - The Dockerfiles (root, `example/`, `docker-live/`) and the docs (all languages) use the new command names
+- **Security:** `AdvancedForm.check()` now validates the CSRF field first; when the token is invalid, the other fields' validators (which may query the database) are skipped and those fields are marked as failed without error messages
+- Fixed `AdvancedForm` CSRF errors that persisted on every submit until the page was reloaded: after a submit, the form now renders the current valid session token instead of the submitted one, so resubmitting after an invalid-token error works
 
 ## 1.6.2
 - Added automatic reconnect for database connections: `DBManager.recoverFromError()` reconnects a connection that dropped on its own (MongoDB server restart, network blip, ...) from the app's existing request-error handler, instead of polling on a timer or checking on every request
