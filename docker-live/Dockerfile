@@ -24,7 +24,6 @@ WORKDIR /var/www/html
 COPY docker-live/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /www/finch/cli/bundle/ /var/www/app
 COPY example/public ./public
-COPY example/migrations/ /var/www/app/migrations/
 
 # START SCRIPT
 RUN echo '#!/bin/sh\n/var/www/app/bin/app migrate:mysql --init --and migrate:sqlite --init &\nnginx -g "daemon off;"\n' > /start.sh && chmod +x /start.sh
